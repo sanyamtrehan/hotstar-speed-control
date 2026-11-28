@@ -295,6 +295,58 @@
     return `${speed}×`;
   }
 
+  function updatePictureInPictureUI() {
+    const button = controls?.querySelector(".hotstar-pip-main");
+
+    if (!button) {
+      return;
+    }
+
+    const active = Boolean(document.pictureInPictureElement);
+    const available = Boolean(
+      document.pictureInPictureEnabled &&
+      video?.requestPictureInPicture &&
+      video.readyState > 0 &&
+      !video.disablePictureInPicture,
+    );
+
+    button.disabled = !active && !available;
+    button.setAttribute("aria-pressed", String(active));
+    button.title = active
+      ? "Exit picture-in-picture"
+      : available
+        ? "Enter picture-in-picture"
+        : "Picture-in-picture unavailable";
+    button.setAttribute("aria-label", button.title);
+  }
+
+  async function togglePictureInPicture() {
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        const targetVideo = findVideo();
+
+        if (
+          !document.pictureInPictureEnabled ||
+          !targetVideo?.requestPictureInPicture ||
+          targetVideo.readyState === 0 ||
+          targetVideo.disablePictureInPicture
+        ) {
+          return;
+        }
+
+        await targetVideo.requestPictureInPicture();
+      }
+    } catch (error) {
+      console.warn("[Hotstar Speed] Could not toggle picture-in-picture", error);
+      window.alert("Could not open picture-in-picture. Please try again once the video is playing.");
+    } finally {
+      updatePictureInPictureUI();
+      showControls();
+    }
+  }
+
   /*
    * ============================================================
    * Position controls
@@ -409,6 +461,19 @@
           <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
           <path d="M16 8.5a5 5 0 0 1 0 7"></path>
           <path d="M18.5 6a8.5 8.5 0 0 1 0 12"></path>
+        </svg>
+      </button>
+
+      <button
+        class="hotstar-pip-main"
+        title="Enter picture-in-picture"
+        aria-label="Enter picture-in-picture"
+        aria-pressed="false"
+        disabled
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <rect class="hotstar-pip-window" x="12" y="11" width="7" height="7" rx="1"></rect>
         </svg>
       </button>
 
@@ -551,6 +616,9 @@
      */
 
     const audioButton = controls.querySelector(".hotstar-audio-main");
+
+    controls.querySelector(".hotstar-pip-main")
+      .addEventListener("click", togglePictureInPicture);
 
     audioButton.addEventListener("click", () => {
       hideSpeedMenu();
@@ -908,6 +976,7 @@
     }
 
     positionControls();
+    updatePictureInPictureUI();
   }
 
   /*
@@ -949,6 +1018,9 @@
     setupKeyboard();
 
     setupAudioResume();
+
+    document.addEventListener("enterpictureinpicture", updatePictureInPictureUI, true);
+    document.addEventListener("leavepictureinpicture", updatePictureInPictureUI, true);
 
     watchForChanges();
 

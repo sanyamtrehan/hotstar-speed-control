@@ -239,7 +239,8 @@
   background: rgba(255, 255, 255, 0.35);
 }
 
-.hotstar-audio-main {
+.hotstar-audio-main,
+.hotstar-pip-main {
   position: relative;
 
   width: var(--hs-button-size);
@@ -253,11 +254,32 @@
   padding: 0;
 }
 
-.hotstar-audio-main svg {
+.hotstar-audio-main svg,
+.hotstar-pip-main svg {
   width: 21px;
   height: 21px;
 
   overflow: visible;
+}
+
+.hotstar-pip-main svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.hotstar-pip-main .hotstar-pip-window {
+  fill: currentColor;
+  stroke: none;
+}
+
+#hotstar-speed-controls .hotstar-pip-main:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#hotstar-speed-controls .hotstar-pip-main[aria-pressed="true"] {
+  outline: 1px solid currentColor;
 }
 
 .hotstar-audio-main svg path:first-child {
